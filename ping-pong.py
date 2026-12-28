@@ -1,11 +1,18 @@
 from pygame import*
-window = display.set_mode((700, 500))
+font.init()
+win_height = 500
+win_weight = 700
+window = display.set_mode((win_weight, win_height))
 display.set_caption('пинг-понг')
 FPS = 60
 clock = time.Clock()
 
 game = True
 finish = False
+
+font1 = font.Font(None, 35)
+lose1 = font1.render('Player1 Lose!', True, (180, 0, 0))
+lose2 = font1.render('Player2 Lose!', True, (180, 0, 0))
 
 class GameSprite(sprite.Sprite):
     def __init__(self, player_image, player_speed, player_x, player_y, player_rect_x, player_rect_y):
@@ -35,8 +42,12 @@ class Player(GameSprite):
         if keys[K_DOWN] and self.rect.y < 495:
             self.rect.y += self.speed
 
+speed_x = 3
+speed_y = 3
+
 player1 = Player('p8.png', 5, 0, 250, 10, 100)
 player2 = Player('p8.png', 5, 690, 250, 10, 100)
+Ball = GameSprite('мяч (1).png', speed_x, 350, 250, 25, 25)
 
 
 while game:
@@ -50,5 +61,21 @@ while game:
         player2.update2()
         player1.reset()
         player2.reset()
+        Ball.reset()
+        Ball.rect.x += speed_x
+        Ball.rect.y += speed_y
+        if Ball.rect.y > win_height-50 or Ball.rect.y < 0:
+            speed_y *= -1
+        if sprite.collide_rect(player1, Ball) or sprite.collide_rect(player2, Ball):
+            speed_x *= -1
+        if Ball.rect.x < 0:
+            finish = True
+            window.blit(lose1, (250, 200))
+        if Ball.rect.x > 700:
+            finish = True
+            window.blit(lose2, (250, 200))
+
+
         display.update()
+
     clock.tick(FPS)
